@@ -2,7 +2,7 @@
 
 Proyecto final, tema 6. Probabilidad - Matemáticas para Ciencia de Datos, Maestría en Ciencia de Datos, Universidad de Sonora.
 
-Integrantes: [Nombre 1] y [Nombre 2]. Fecha: [Fecha].
+Integrantes: Julian Villaseñor Ibarra y Victor Hugo Moreno Coronado. Fecha: 27 de Noviembre 2026.
 
 ## Resumen
 
