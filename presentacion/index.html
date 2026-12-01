@@ -6,6 +6,13 @@
   <meta name="description" content="Presentación del proyecto sobre desigualdades de Markov, Chebyshev y Chernoff">
   <title>Desigualdades probabilísticas</title>
   <link rel="stylesheet" href="styles.css">
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+      chtml: { scale: 1 }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 </head>
 <body>
   <main class="deck" aria-live="polite">
@@ -51,7 +58,11 @@
         <p><span class="step">2</span> Tomamos esperanza: <span class="math">E[X] ≥ a P(X ≥ a)</span>.</p>
         <p><span class="step">3</span> Dividimos entre <span class="math">a &gt; 0</span>.</p>
       </div>
-      <div class="result">P(X ≥ a) ≤ E[X] / a</div>
+      <div class="result">\(\displaystyle P(X\ge a)\le \frac{\mathbb E[X]}{a}\)</div>
+      <aside class="example">
+        <strong>Ejemplo</strong>
+        <span>Si el gasto promedio es $10 y X ≥ 0, entonces P(X ≥ $50) ≤ 10/50 = <b>0.20</b>.</span>
+      </aside>
     </section>
 
     <section class="slide" data-title="Chebyshev">
@@ -61,8 +72,12 @@
       <div class="equation-flow">
         <span>P(|X−μ| ≥ t)</span><b>=</b><span>P((X−μ)² ≥ t²)</span><b>≤</b><span>E[(X−μ)²] / t²</span>
       </div>
-      <div class="result">P(|X − μ| ≥ t) ≤ Var(X) / t²</div>
+      <div class="result">\(\displaystyle P(|X-\mu|\ge t)\le \frac{\operatorname{Var}(X)}{t^2}\)</div>
       <p class="note">Para la cola superior usamos <span class="math">t = a − μ</span>, con <span class="math">a &gt; μ</span>.</p>
+      <aside class="example">
+        <strong>Ejemplo</strong>
+        <span>Con μ = 100 y σ = 15: P(|X − 100| ≥ 30) ≤ 15²/30² = <b>0.25</b>.</span>
+      </aside>
     </section>
 
     <section class="slide" data-title="Chernoff">
@@ -73,16 +88,87 @@
         <p><span class="step">2</span> Markov: <span class="math">P(X ≥ a) ≤ e<sup>−θa</sup>M<sub>X</sub>(θ)</span>.</p>
         <p><span class="step">3</span> Elegimos el mejor valor admisible de <span class="math">θ</span>.</p>
       </div>
-      <div class="result">P(X ≥ a) ≤ inf<sub>θ&gt;0</sub> e<sup>−θa</sup>M<sub>X</sub>(θ)</div>
+      <div class="result">\(\displaystyle P(X\ge a)\le \inf_{\theta>0}e^{-\theta a}M_X(\theta)\)</div>
+      <aside class="example">
+        <strong>Ejemplo</strong>
+        <span>Si X ~ Poisson(5) y k = 10, θ* = ln(2) y P(X ≥ 10) ≤ e<sup>−5</sup>(e/2)<sup>10</sup> ≈ <b>0.145</b>.</span>
+      </aside>
+    </section>
+
+    <section class="slide distributions-slide" data-title="Distribuciones">
+      <div class="eyebrow">Modelos del experimento</div>
+      <h2>Distribuciones que vamos a estudiar</h2>
+      <div class="distribution-grid">
+        <article>
+          <div class="distribution-heading">
+            <span class="distribution-icon">#</span>
+            <div><h3>Poisson</h3><p>Conteo de eventos en un intervalo.</p></div>
+          </div>
+          <dl class="fact-list">
+            <div><dt>Modelo</dt><dd>\(X\sim\operatorname{Poisson}(\lambda),\ \lambda>0\)</dd></div>
+            <div><dt>Valores</dt><dd>\(X\in\{0,1,2,\ldots\}\)</dd></div>
+            <div><dt>Esperanza</dt><dd>\(\mathbb E[X]=\lambda\)</dd></div>
+            <div><dt>Varianza</dt><dd>\(\operatorname{Var}(X)=\lambda\)</dd></div>
+            <div class="mgf-row"><dt>MGF</dt><dd>\(M_X(\theta)=\exp\{\lambda(e^\theta-1)\},\quad \theta\in\mathbb R\)</dd></div>
+          </dl>
+        </article>
+        <article>
+          <div class="distribution-heading">
+            <span class="distribution-icon">t</span>
+            <div><h3>Exponencial</h3><p>Tiempo de espera hasta un evento.</p></div>
+          </div>
+          <dl class="fact-list">
+            <div><dt>Modelo</dt><dd>\(Y\sim\operatorname{Exp}(\lambda),\ \lambda>0\)</dd></div>
+            <div><dt>Valores</dt><dd>\(Y\ge0\)</dd></div>
+            <div><dt>Esperanza</dt><dd>\(\mathbb E[Y]=1/\lambda\)</dd></div>
+            <div><dt>Varianza</dt><dd>\(\operatorname{Var}(Y)=1/\lambda^2\)</dd></div>
+            <div class="mgf-row"><dt>MGF</dt><dd>\(M_Y(\theta)=\dfrac{\lambda}{\lambda-\theta},\quad \theta<\lambda\)</dd></div>
+          </dl>
+          <p class="parameter-note">Usamos \(\lambda\) como tasa; en SciPy, `scale = 1/λ`.</p>
+        </article>
+      </div>
     </section>
 
     <section class="slide" data-title="Modelos">
       <div class="eyebrow">Dos distribuciones</div>
       <h2>MGF y cotas optimizadas</h2>
       <div class="cards two">
-        <article><h3>Poisson(λ)</h3><p class="formula">M(θ) = exp{λ(e<sup>θ</sup>−1)}</p><p>Para un entero <span class="math">k &gt; λ</span>:</p><p class="formula accent">e<sup>−λ</sup>(eλ/k)<sup>k</sup></p></article>
-        <article><h3>Exponencial(λ)</h3><p class="formula">M(θ) = λ/(λ−θ), θ &lt; λ</p><p>Para <span class="math">a &gt; 1/λ</span>:</p><p class="formula accent">λa · e<sup>1−λa</sup></p></article>
+        <article><h3>Poisson(λ)</h3><p class="formula">\(M_X(\theta)=\exp\{\lambda(e^\theta-1)\}\)</p><p>Para un entero \(k>\lambda\):</p><p class="formula accent">\(\displaystyle P(X\ge k)\le e^{-\lambda}\left(\frac{e\lambda}{k}\right)^k\)</p></article>
+        <article><h3>Exponencial(λ)</h3><p class="formula">\(M_X(\theta)=\frac{\lambda}{\lambda-\theta},\ \theta<\lambda\)</p><p>Para \(a>1/\lambda\):</p><p class="formula accent">\(\displaystyle P(X\ge a)\le \lambda a\,e^{1-\lambda a}\)</p></article>
       </div>
+    </section>
+
+    <section class="slide comparison-slide" data-title="Ejemplo comparativo">
+      <div class="eyebrow">Un mismo evento · tres cotas</div>
+      <h2>Acotar P(X ≥ 10) para X ~ Poisson(4)</h2>
+      <div class="case-data">
+        <span>\(\mathbb E[X]=4\)</span><span>\(\operatorname{Var}(X)=4\)</span><span>\(M_X(\theta)=e^{4(e^\theta-1)}\)</span>
+      </div>
+      <div class="comparison-grid">
+        <article>
+          <h3>Markov</h3>
+          <p class="formula">\(\displaystyle P(X\ge10)\le\frac{\mathbb E[X]}{10}\)</p>
+          <strong>\(4/10=0.400\)</strong>
+        </article>
+        <article>
+          <h3>Chebyshev</h3>
+          <p class="formula">\(\displaystyle P(X\ge10)\le\frac{\operatorname{Var}(X)}{(10-4)^2}\)</p>
+          <strong>\(4/36\approx0.111\)</strong>
+        </article>
+        <article>
+          <h3>Chernoff</h3>
+          <p class="formula">\(g(\theta)=e^{-10\theta}M_X(\theta)\)</p>
+          <strong>\(g(\theta^*)\approx0.042\)</strong>
+        </article>
+      </div>
+      <div class="derivation">
+        <strong>¿Cómo encontramos el ínfimo?</strong>
+        <span>Derivamos: \(\log g(\theta)=-10\theta+4(e^\theta-1)\)</span>
+        <span class="formula">\(\displaystyle \frac{d}{d\theta}\log g(\theta)=-10+4e^\theta=0\)</span>
+        <span>Así, \(\theta^*=\ln(10/4)=\ln(2.5)\), y</span>
+        <span class="formula accent-line">\(\displaystyle P(X\ge10)\le e^{-4}\left(\frac{4e}{10}\right)^{10}\approx0.042\)</span>
+      </div>
+      <p class="note">Como referencia, la probabilidad exacta es aproximadamente 0.0081. Las tres cotas son válidas, pero Chernoff es la más ajustada.</p>
     </section>
 
     <section class="slide figure-slide" data-title="Poisson">
